@@ -1,0 +1,56 @@
+# Pre-commit hooks -- layer 1 of the three-layer secret-scanning defence.
+#
+# Install once per clone:
+#     brew install pre-commit          (or: pip install pre-commit)
+#     pre-commit install
+#
+# Layer 2 is .github/workflows/secret-scan.yml (push + PR + a weekly full-history
+# sweep); layer 3 is GitHub's native push protection, a repo Settings toggle.
+#
+# A local bypass skips THIS layer only, which is precisely why layer 2 exists on the
+# server side. Full contract: SW-Dev/GUARDRAILS.md Guardrail 2.
+#
+# Adopted 2026-08-19 (#31): this repo is live (its most recent commit is 19e6742) and
+# carried none of the four required files.
+
+repos:
+  # -- baseline hygiene ------------------------------------------------
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: [--maxkb=1024]
+
+  # -- gitleaks: the same engine the CI workflow runs, so local and CI agree --
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.21.2
+    hooks:
+      - id: gitleaks
+        args: ["--config", ".gitleaks.toml"]
+
+  # -- detect-secrets: an independent, entropy-aware second opinion. The
+  #    baseline snapshots what exists today so the hook fires only on NEW matches.
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        # pre-commit's OWN file filter, not just detect-secrets' --exclude-files:
+        # the hook entrypoint takes the file list positionally, so an arg-level
+        # exclusion does not always reach it. A lockfile's integrity hashes are
+        # base64 high-entropy strings by construction and flagged every one.
+        exclude: |
+          (?x)^( (.*/)?node_modules/.* | (.*/)?dist/.* | (.*/)?package-lock\.json )$
+        args: [
+          '--baseline', '.secrets.baseline',
+          '--exclude-files', '\.secrets\.baseline$',
+          '--exclude-files', '\.pre-commit-config\.yaml$',
+          '--exclude-files', '\.gitleaks\.toml$',
+          '--exclude-files', '(^|/)node_modules/',
+          '--exclude-files', '(^|/)dist/',
+          '--exclude-files', 'package-lock\\.json$',
+        ]

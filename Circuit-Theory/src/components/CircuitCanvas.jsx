@@ -133,7 +133,7 @@ export default function CircuitCanvas({ circuit, results }) {
                     </marker>
                 </defs>
 
-                {/* Draw Wires/Connections first if we had explicit wire elements, 
+                {/* Draw Wires/Connections first if we had explicit wire elements,
             but here we draw elements which include wires */}
 
                 {circuit.elements.map((el, i) => {

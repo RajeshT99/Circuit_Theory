@@ -39,7 +39,7 @@ function App() {
 
     try {
       const newCircuit = Object.assign(new Circuit(), circuit); // Clone-ish
-      // Re-create elements array to avoid mutation issues if deep clone needed, 
+      // Re-create elements array to avoid mutation issues if deep clone needed,
       // but for now we just modify the instance and force update.
       // Actually, React state needs a new object reference.
       const c = new Circuit();
@@ -206,4 +206,3 @@ function App() {
 }
 
 export default App;
-

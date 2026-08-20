@@ -93,8 +93,8 @@ export class Circuit {
       // So x[numNodes + i] is the current through the source.
       // Let's attach it to the source object temporarily or store in results.
       // But elements are shared. Better to return a map of element currents too.
-      // For now, let's just return node voltages. 
-      // We can calculate resistor currents from V. 
+      // For now, let's just return node voltages.
+      // We can calculate resistor currents from V.
       // For sources/wires, we NEED this value.
       // Let's add a 'currents' object to results.
       if (!results.currents) results.currents = {};

@@ -1,0 +1,31 @@
+# gitleaks config for Abhi-Projects.
+#
+# Extends the upstream default rule set (AWS keys, GitHub tokens, Slack tokens,
+# Anthropic/OpenAI keys, Stripe keys, generic high-entropy strings, ...). This file only
+# SUBTRACTS from it -- for documentation placeholders and vendored/build paths -- and
+# never adds a rule, so a future upstream detection is inherited automatically.
+#
+# Adopted 2026-08-19 (#31). The protocol in claude-guardrails/SECRET_SCANNING.md says to
+# scan FIRST and write the allow-list from what the scan actually found:
+# `gitleaks detect --no-git --source . --redact` reported **0 findings** on this repo, so
+# nothing here is grandfathering a real leak. The paths below are the ordinary
+# build/vendor exclusions, not amnesty.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Project-wide allow-list"
+
+regexes = [
+  '''<your-[a-z-]+-key>''',
+  '''<REDACTED>''',
+  '''example\.com''',
+  '''xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx''',
+]
+
+paths = [
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+  '''package-lock\.json$''',
+]
